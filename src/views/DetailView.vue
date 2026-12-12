@@ -1,431 +1,227 @@
 <script setup>
-/* -----------------------------------------------------------
-   详情页：/game/:id
-   -----------------------------------------------------------
-   路由里配了 props: true，所以 URL 上的 :id 会直接变成 id 这个 prop。
-   ----------------------------------------------------------- */
+/* 详情页：/game/:id */
 import { computed, ref } from 'vue'
-import { findGame, games } from '../data/games.js'
+import { games, findGame } from '../data/games.js'
 import GameImage from '../components/GameImage.vue'
-import TagChip from '../components/TagChip.vue'
 import Lightbox from '../components/Lightbox.vue'
 
 const props = defineProps({
-  id: { type: String, required: true },
+  id: {
+    type: String,
+    required: true,
+  },
 })
 
+// 根据 URL 里的 id 找到对应的作品
 const game = computed(() => findGame(props.id))
 
-/* —— 灯箱：-1 表示关闭，>=0 表示正在看第几张 —— */
+// 当前查看的图片，-1 表示关闭
 const lightboxIndex = ref(-1)
 
-const lightboxItems = computed(
-  () => game.value?.gallery.map((g) => ({ src: g.src, caption: g.caption })) ?? []
-)
-
-/* —— 上一部 / 下一部（在数组里循环）—— */
+// 上一部 / 下一部
 const currentIndex = computed(() => games.findIndex((g) => g.id === props.id))
-
 const prevGame = computed(() =>
-  currentIndex.value === -1
-    ? null
-    : games[(currentIndex.value - 1 + games.length) % games.length]
+  currentIndex.value > 0 ? games[currentIndex.value - 1] : null
 )
-
 const nextGame = computed(() =>
-  currentIndex.value === -1 ? null : games[(currentIndex.value + 1) % games.length]
+  currentIndex.value < games.length - 1 ? games[currentIndex.value + 1] : null
 )
 </script>
 
 <template>
-  <!-- 找不到作品时的兜底（比如手输了不存在的 id） -->
-  <div v-if="!game" class="page wrap">
-    <div class="notfound card">
-      <div class="notfound-face">(´；ω；`)</div>
-      <h1 class="notfound-title">没有找到这部作品</h1>
-      <p class="notfound-sub">URL 里的 id 是「{{ id }}」，可能地址输错了。</p>
-      <RouterLink to="/" class="btn btn-primary">← 返回作品列表</RouterLink>
-    </div>
+  <!-- 找不到作品 -->
+  <div v-if="!game" class="page">
+    <p>没有找到这部作品。</p>
+    <p class="back-link"><RouterLink to="/">← 返回作品列表</RouterLink></p>
   </div>
 
-  <div v-else class="page wrap">
-    <!-- —— 面包屑 —— -->
-    <nav class="crumb">
-      <RouterLink to="/">作品列表</RouterLink>
-      <span class="crumb-sep">/</span>
-      <span class="crumb-cur">{{ game.title }}</span>
-    </nav>
+  <div v-else class="page">
+    <p class="back-link"><RouterLink to="/">← 返回作品列表</RouterLink></p>
 
-    <!-- —— 上半部分：封面 + 基本信息 —— -->
-    <section class="hero">
-      <div class="hero-cover card">
-        <GameImage :src="game.cover" :alt="game.title" ratio="3 / 4" />
+    <!-- 封面 + 基本信息 -->
+    <div class="detail-top">
+      <div class="detail-cover">
+        <GameImage :src="game.cover" :alt="game.title" height="280px" />
       </div>
 
-      <div class="hero-info">
-        <div class="hero-tags">
-          <TagChip v-for="t in game.tags" :key="t" :label="t" />
-        </div>
+      <div class="detail-info">
+        <h1>{{ game.title }}</h1>
+        <p class="jp">{{ game.titleJp }}</p>
 
-        <h1 class="hero-title grad-text">{{ game.title }}</h1>
-        <p class="hero-jp">{{ game.titleJp }}</p>
-        <p class="hero-one">{{ game.oneLine }}</p>
+        <p class="tags">
+          <span v-for="tag in game.tags" :key="tag" class="tag">{{ tag }}</span>
+        </p>
 
-        <!-- 基本信息表 -->
-        <dl class="meta">
-          <div class="meta-row">
-            <dt>制作公司</dt>
-            <dd>{{ game.company }}</dd>
-          </div>
-          <div class="meta-row">
-            <dt>发售年份</dt>
-            <dd>{{ game.year }}</dd>
-          </div>
-          <div class="meta-row">
-            <dt>平台</dt>
-            <dd>{{ game.platform }}</dd>
-          </div>
-          <div class="meta-row">
-            <dt>画廊</dt>
-            <dd>{{ game.gallery.length }} 张</dd>
-          </div>
-        </dl>
+        <p class="one-line">{{ game.oneLine }}</p>
+
+        <table class="info-table">
+          <tr>
+            <td>制作公司</td>
+            <td>{{ game.company }}</td>
+          </tr>
+          <tr>
+            <td>发售年份</td>
+            <td>{{ game.year }}</td>
+          </tr>
+          <tr>
+            <td>平台</td>
+            <td>{{ game.platform }}</td>
+          </tr>
+          <tr>
+            <td>画廊</td>
+            <td>{{ game.gallery.length }} 张</td>
+          </tr>
+        </table>
       </div>
-    </section>
+    </div>
 
-    <!-- —— 作品简介 —— -->
-    <section class="block card">
-      <h2 class="block-title">作品简介</h2>
-      <p class="block-text">{{ game.description }}</p>
-    </section>
+    <!-- 作品简介 -->
+    <div class="section">
+      <h2>作品简介</h2>
+      <p>{{ game.description }}</p>
+    </div>
 
-    <!-- —— 画廊 —— -->
-    <section class="block">
-      <div class="block-head">
-        <h2 class="block-title">画廊</h2>
-        <span class="block-hint">点图片放大 · 支持 ← → 翻页、Esc 关闭</span>
-      </div>
+    <!-- 画廊 -->
+    <div class="section">
+      <h2>画廊</h2>
+      <p class="gallery-tip">点击图片可以放大查看。</p>
 
-      <div class="gal">
-        <button
-          v-for="(item, i) in game.gallery"
+      <div class="gallery">
+        <div
+          v-for="(item, index) in game.gallery"
           :key="item.src"
-          class="gal-item card"
-          type="button"
-          @click="lightboxIndex = i"
+          class="gallery-item"
+          @click="lightboxIndex = index"
         >
-          <GameImage :src="item.src" :alt="item.caption" ratio="16 / 9" />
-          <span class="gal-cap">{{ item.caption }}</span>
-          <span class="gal-zoom">⤢</span>
-        </button>
+          <GameImage :src="item.src" :alt="item.caption" height="120px" />
+          <p>{{ item.caption }}</p>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <!-- —— 上一部 / 下一部 —— -->
-    <nav class="pager">
-      <RouterLink v-if="prevGame" :to="`/game/${prevGame.id}`" class="pager-item card">
-        <span class="pager-dir">← 上一部</span>
-        <span class="pager-name">{{ prevGame.title }}</span>
+    <!-- 上一部 / 下一部 -->
+    <div class="pager">
+      <RouterLink v-if="prevGame" :to="'/game/' + prevGame.id">
+        ← 上一部：{{ prevGame.title }}
       </RouterLink>
-      <span v-else class="pager-item card is-disabled">
-        <span class="pager-dir">← 上一部</span>
-        <span class="pager-name">已经是最前了</span>
-      </span>
+      <span v-else>已经是第一部</span>
 
-      <RouterLink v-if="nextGame" :to="`/game/${nextGame.id}`" class="pager-item card is-end">
-        <span class="pager-dir">下一部 →</span>
-        <span class="pager-name">{{ nextGame.title }}</span>
+      <RouterLink v-if="nextGame" :to="'/game/' + nextGame.id">
+        下一部：{{ nextGame.title }} →
       </RouterLink>
-      <span v-else class="pager-item card is-disabled is-end">
-        <span class="pager-dir">下一部 →</span>
-        <span class="pager-name">已经是最后了</span>
-      </span>
-    </nav>
+      <span v-else>已经是最后一部</span>
+    </div>
 
-    <!-- 灯箱挂在这里，v-model 双向绑定索引 -->
-    <Lightbox v-model="lightboxIndex" :items="lightboxItems" />
+    <Lightbox v-model="lightboxIndex" :items="game.gallery" />
   </div>
 </template>
 
 <style scoped>
-/* —— 面包屑 —— */
-.crumb {
+.back-link {
+  margin-bottom: 15px;
+}
+
+.detail-top {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-  color: var(--ink-faint);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.detail-cover {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.detail-info {
+  flex: 1;
+}
+
+.detail-info h1 {
+  margin-bottom: 4px;
+  font-size: 24px;
+}
+
+.jp {
+  margin-bottom: 10px;
+  color: #888888;
   font-size: 13px;
 }
 
-.crumb a:hover {
-  color: var(--pink-deep);
+.tags {
+  margin-bottom: 10px;
 }
 
-.crumb-sep {
-  opacity: 0.5;
+.one-line {
+  margin-bottom: 15px;
+  color: #555555;
 }
 
-.crumb-cur {
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-
-/* —— 上半部分两栏 —— */
-.hero {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 36px;
-  align-items: start;
-  margin-bottom: 30px;
-}
-
-.hero-cover {
-  overflow: hidden;
-}
-
-.hero-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.hero-title {
-  font-size: 34px;
-  letter-spacing: 0.5px;
-}
-
-.hero-jp {
-  margin-top: 4px;
-  color: var(--ink-faint);
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 13px;
 }
 
-.hero-one {
-  margin-top: 14px;
-  color: var(--ink-soft);
-  font-size: 15px;
+.info-table td {
+  padding: 5px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.info-table td:first-child {
+  width: 80px;
+  color: #888888;
+}
+
+.section {
+  margin-bottom: 25px;
+}
+
+.section h2 {
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #cccccc;
+  font-size: 18px;
+}
+
+.section p {
+  color: #555555;
   line-height: 1.8;
 }
 
-/* —— 信息表 —— */
-.meta {
-  margin: 22px 0 0;
-  border-top: 1px dashed var(--line);
-}
-
-.meta-row {
-  display: flex;
-  gap: 16px;
-  padding: 9px 2px;
-  border-bottom: 1px dashed var(--line);
-  font-size: 13px;
-}
-
-.meta-row dt {
-  flex-shrink: 0;
-  width: 76px;
-  color: var(--ink-faint);
-  font-weight: 700;
-}
-
-.meta-row dd {
-  margin: 0;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* —— 通用板块 —— */
-.block {
-  margin-bottom: 30px;
-}
-
-.block.card {
-  padding: 24px 26px;
-}
-
-.block-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.block-title {
-  position: relative;
-  padding-left: 14px;
-  font-size: 19px;
-}
-
-/* 标题左边那根渐变竖条 */
-.block-title::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  width: 4px;
-  border-radius: 999px;
-  background: var(--grad);
-}
-
-.block-hint {
-  color: var(--ink-faint);
+.gallery-tip {
+  margin-bottom: 10px;
+  color: #888888;
   font-size: 12px;
 }
 
-.block-text {
-  color: var(--ink-soft);
-  font-size: 14.5px;
-  line-height: 2;
-  text-align: justify;
-}
-
-/* —— 画廊网格 —— */
-.gal {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 18px;
-}
-
-.gal-item {
-  position: relative;
-  padding: 0;
-  overflow: hidden;
-  text-align: left;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.gal-item:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-}
-
-.gal-cap {
-  display: block;
-  padding: 11px 14px;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* 悬停时右上角冒出个放大图标 */
-.gal-zoom {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
+.gallery {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 13px;
-  background: rgba(61, 43, 69, 0.45);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  transform: scale(0.7);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  flex-wrap: wrap;
+  gap: 15px;
 }
 
-.gal-item:hover .gal-zoom {
-  opacity: 1;
-  transform: scale(1);
+.gallery-item {
+  width: 200px;
+  border: 1px solid #cccccc;
+  cursor: pointer;
 }
 
-/* —— 上一部 / 下一部 —— */
-.pager {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.gallery-item:hover {
+  border-color: #666666;
 }
 
-.pager-item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 14px 18px;
-  transition: transform 0.16s ease, border-color 0.16s ease;
-}
-
-.pager-item:not(.is-disabled):hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 95, 168, 0.35);
-}
-
-.pager-item.is-end {
-  text-align: right;
-  align-items: flex-end;
-}
-
-.pager-item.is-disabled {
-  color: var(--ink-faint);
-  box-shadow: none;
-  opacity: 0.6;
-  cursor: default;
-}
-
-.pager-dir {
-  color: var(--ink-faint);
+.gallery-item p {
+  padding: 5px;
+  color: #666666;
   font-size: 12px;
-  font-weight: 700;
-}
-
-.pager-name {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* —— 找不到作品 —— */
-.notfound {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 70px 20px;
   text-align: center;
 }
 
-.notfound-face {
-  color: var(--purple);
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.notfound-title {
-  margin-top: 6px;
-  font-size: 20px;
-}
-
-.notfound-sub {
-  margin-bottom: 14px;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-@media (max-width: 780px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .hero-cover {
-    max-width: 230px;
-  }
-
-  .hero-title {
-    font-size: 25px;
-  }
-
-  .gal {
-    grid-template-columns: 1fr;
-  }
-
-  .pager {
-    grid-template-columns: 1fr;
-  }
+.pager {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 15px;
+  border-top: 1px solid #cccccc;
+  font-size: 13px;
 }
 </style>

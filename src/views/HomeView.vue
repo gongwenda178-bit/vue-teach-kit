@@ -1,47 +1,55 @@
 <script setup>
-/* -----------------------------------------------------------
-   首页：作品列表 + 搜索 + 标签筛选
-   ----------------------------------------------------------- */
+/* 首页：作品列表 + 搜索 + 标签筛选 */
 import { computed, ref } from 'vue'
 import { games, allTags } from '../data/games.js'
 import GameCard from '../components/GameCard.vue'
-import TagChip from '../components/TagChip.vue'
 
-/* —— 筛选条件 —— */
-const keyword = ref('') // 搜索框里的字
+const keyword = ref('') // 搜索框里的内容
 const activeTags = ref([]) // 选中的标签
 
-/** 点一下标签：没选中就加上，选中了就去掉 */
+// 点一下标签：没选中就加上，选中了就删掉
 function toggleTag(tag) {
-  const i = activeTags.value.indexOf(tag)
-  if (i === -1) activeTags.value.push(tag)
-  else activeTags.value.splice(i, 1)
+  if (activeTags.value.includes(tag)) {
+    activeTags.value = activeTags.value.filter((t) => t !== tag)
+  } else {
+    activeTags.value.push(tag)
+  }
 }
 
-/**
- * 筛选结果。
- * computed 的好处：keyword / activeTags 一变，这里自动重算，不用手动更新列表。
- */
-const filtered = computed(() => {
-  const kw = keyword.value.trim().toLowerCase()
+// 根据搜索词和标签筛选作品
+const filteredGames = computed(() => {
+  return games.filter((game) => {
+    // 标签条件：选中的标签命中任意一个就行
+    if (activeTags.value.length > 0) {
+      let hasTag = false
+      for (const tag of activeTags.value) {
+        if (game.tags.includes(tag)) {
+          hasTag = true
+        }
+      }
+      if (!hasTag) {
+        return false
+      }
+    }
 
-  return games.filter((g) => {
-    // 条件一：标签。选中的标签里命中任意一个就算过（一个都没选则全过）
-    const tagOk =
-      activeTags.value.length === 0 || activeTags.value.some((t) => g.tags.includes(t))
-    if (!tagOk) return false
-
-    // 条件二：关键词。在标题、日文名、公司、年份、简介、标签里找
-    if (!kw) return true
-    const haystack = [g.title, g.titleJp, g.company, g.year, g.oneLine, ...g.tags]
-      .join(' ')
-      .toLowerCase()
-    return haystack.includes(kw)
+    // 关键词条件
+    const kw = keyword.value.trim().toLowerCase()
+    if (kw === '') {
+      return true
+    }
+    const text = (
+      game.title +
+      game.titleJp +
+      game.company +
+      game.year +
+      game.oneLine +
+      game.tags.join(' ')
+    ).toLowerCase()
+    return text.includes(kw)
   })
 })
 
-const hasFilter = computed(() => keyword.value.trim() !== '' || activeTags.value.length > 0)
-
+// 清空筛选条件
 function resetFilter() {
   keyword.value = ''
   activeTags.value = []
@@ -49,205 +57,102 @@ function resetFilter() {
 </script>
 
 <template>
-  <div class="page wrap">
-    <h1 class="page-title">
-      <span class="grad-text">作品列表</span>
-      <span class="count">{{ games.length }} 部</span>
-    </h1>
-    <p class="page-sub">收录视觉小说 / Galgame 作品的基本信息，点卡片看详情。</p>
+  <div class="page">
+    <h1>作品列表</h1>
+    <p class="intro">共 {{ games.length }} 部作品，点击卡片查看详情。</p>
 
-    <!-- —— 搜索 + 标签筛选 —— -->
-    <section class="filters card">
-      <div class="search">
-        <span class="search-icon">🔍</span>
-        <input
-          v-model="keyword"
-          type="search"
-          placeholder="搜索作品名、公司、年份或标签……"
-          aria-label="搜索作品"
-        />
-        <button v-if="keyword" class="search-clear" type="button" @click="keyword = ''">✕</button>
-      </div>
-
-      <div class="tagrow">
-        <span class="tagrow-label">标签</span>
-        <TagChip
+    <!-- 搜索和标签筛选 -->
+    <div class="filter-box">
+      <input
+        v-model="keyword"
+        type="text"
+        placeholder="输入作品名、公司、年份或标签进行搜索"
+      />
+      <div class="tag-list">
+        <span>标签：</span>
+        <button
           v-for="tag in allTags"
           :key="tag"
-          :label="tag"
-          clickable
-          :active="activeTags.includes(tag)"
+          :class="{ active: activeTags.includes(tag) }"
           @click="toggleTag(tag)"
-        />
+        >
+          {{ tag }}
+        </button>
       </div>
-    </section>
-
-    <!-- —— 结果条 —— -->
-    <div class="resultbar">
-      <span>
-        共 <strong>{{ filtered.length }}</strong> 个结果
-        <template v-if="hasFilter">（已筛选，全部作品 {{ games.length }} 部）</template>
-      </span>
-      <button v-if="hasFilter" class="btn btn-ghost" type="button" @click="resetFilter">
-        清空筛选
-      </button>
     </div>
 
-    <!-- —— 卡片网格 —— -->
-    <div v-if="filtered.length" class="grid">
-      <GameCard v-for="g in filtered" :key="g.id" :game="g" />
+    <p class="result">
+      共 {{ filteredGames.length }} 个结果
+      <button v-if="keyword || activeTags.length > 0" @click="resetFilter">清空筛选</button>
+    </p>
+
+    <!-- 作品卡片列表 -->
+    <div v-if="filteredGames.length > 0" class="game-list">
+      <GameCard v-for="game in filteredGames" :key="game.id" :game="game" />
     </div>
 
-    <!-- —— 空状态 —— -->
-    <div v-else class="empty card">
-      <div class="empty-face">(´･ω･`)</div>
-      <p class="empty-title">没有找到符合条件的作品</p>
-      <p class="empty-sub">换个关键词，或者少选几个标签试试</p>
-      <button class="btn btn-primary" type="button" @click="resetFilter">清空筛选条件</button>
-    </div>
+    <!-- 没有结果 -->
+    <p v-else class="empty">没有找到符合条件的作品，换个关键词试试。</p>
   </div>
 </template>
 
 <style scoped>
-.count {
-  color: var(--ink-faint);
-  font-size: 14px;
-  font-weight: 600;
+h1 {
+  font-size: 22px;
+  margin-bottom: 5px;
 }
 
-/* —— 筛选面板 —— */
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 22px;
-  padding: 18px 20px;
+.intro {
+  margin-bottom: 15px;
+  color: #666666;
 }
 
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fbf9ff;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+.filter-box {
+  margin-bottom: 15px;
+  padding: 10px;
+  border: 1px solid #cccccc;
 }
 
-.search:focus-within {
-  border-color: rgba(255, 95, 168, 0.45);
-  box-shadow: 0 0 0 4px rgba(255, 143, 199, 0.16);
+.filter-box input {
+  width: 100%;
+  margin-bottom: 10px;
 }
 
-.search-icon {
-  font-size: 14px;
-  opacity: 0.6;
+.tag-list {
+  line-height: 2;
 }
 
-.search input {
-  flex: 1;
-  min-width: 0;
-  padding: 11px 0;
-  color: var(--ink);
-  background: none;
-  border: none;
-  outline: none;
+.tag-list button {
+  margin-right: 4px;
 }
 
-.search input::placeholder {
-  color: var(--ink-faint);
+.tag-list button.active {
+  color: #ffffff;
+  background-color: #333333;
 }
 
-/* 去掉 Chrome 自带那个搜索框清除按钮，我们自己画一个 */
-.search input::-webkit-search-cancel-button {
-  display: none;
+.tag-list button.active:hover {
+  background-color: #333333;
 }
 
-.search-clear {
-  color: var(--ink-faint);
-  font-size: 13px;
-  transition: color 0.16s ease;
+.result {
+  margin-bottom: 10px;
+  color: #666666;
 }
 
-.search-clear:hover {
-  color: var(--pink-deep);
+.result button {
+  margin-left: 10px;
 }
 
-.tagrow {
+.game-list {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  gap: 15px;
 }
 
-.tagrow-label {
-  margin-right: 2px;
-  color: var(--ink-faint);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* —— 结果条 —— */
-.resultbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.resultbar strong {
-  color: var(--pink-deep);
-  font-size: 15px;
-}
-
-/* —— 网格：自适应列数，最少 220px 一列 —— */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 22px;
-}
-
-/* —— 空状态 —— */
 .empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 60px 20px;
+  padding: 40px 0;
+  color: #888888;
   text-align: center;
-}
-
-.empty-face {
-  color: var(--purple);
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.empty-title {
-  margin-top: 8px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.empty-sub {
-  margin-bottom: 14px;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-@media (max-width: 640px) {
-  .grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 14px;
-  }
-
-  .filters {
-    padding: 14px;
-  }
 }
 </style>

@@ -1,12 +1,4 @@
-/* ===========================================================
-   作品数据
-   -----------------------------------------------------------
-   ★ 想加游戏：往下面数组里 push 一个同样结构的对象即可，页面会自动更新。
-   ★ 想换图片：把图片丢进  public/images/<id>/  文件夹，
-     文件名和这里的 cover / gallery 路径对上，就自动替换掉占位图了。
-     例：CLANNAD 的封面放到  public/images/clannad/cover.jpg
-   ★ 图片路径以 / 开头，代表 public 目录（Vite 的约定）。
-   =========================================================== */
+/* 作品数据。想添加作品，就往 games 数组里再加一个对象。 */
 
 export const games = [
   {
@@ -274,22 +266,17 @@ export const games = [
   },
 ]
 
-/* —— 下面是从作品数据里自动算出来的派生数据，不用手动维护 —— */
-
-/** 所有出现过的标签（去重，保持首次出现顺序） */
-export const allTags = [...new Set(games.flatMap((g) => g.tags))]
-
-/** 按 id 查一个作品，查不到返回 undefined */
-export function findGame(id) {
-  return games.find((g) => g.id === id)
+// 所有出现过的标签（去掉重复的）
+export const allTags = []
+for (const game of games) {
+  for (const tag of game.tags) {
+    if (!allTags.includes(tag)) {
+      allTags.push(tag)
+    }
+  }
 }
 
-/** 画廊页用：把每张图摊平成 { gameId, gameTitle, src, caption } 的列表 */
-export const allGalleryItems = games.flatMap((g) =>
-  g.gallery.map((item) => ({
-    gameId: g.id,
-    gameTitle: g.title,
-    src: item.src,
-    caption: item.caption,
-  }))
-)
+// 根据 id 查找一部作品
+export function findGame(id) {
+  return games.find((game) => game.id === id)
+}
