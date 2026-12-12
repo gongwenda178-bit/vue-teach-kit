@@ -18,10 +18,7 @@ import { RouterLink, RouterView } from 'vue-router'
     <RouterView />
   </div>
 
-  <div class="footer">
-    <p>Galgame 图鉴 · 视觉小说作品介绍</p>
-    <p>本站为前端课程设计作品，仅用于学习与展示。</p>
-  </div>
+
 </template>
 
 <style scoped>
