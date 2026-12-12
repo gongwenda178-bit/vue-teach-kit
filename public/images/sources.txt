@@ -1,0 +1,50 @@
+图片来源：VNDB（https://vndb.org），版权归各作品原公司所有，仅用于课程作业展示。
+folder	作品	条目	文件	原图地址
+clannad	CLANNAD	https://vndb.org/v4	cover	https://t.vndb.org/cv/95/75895.jpg
+clannad	CLANNAD	https://vndb.org/v4	cg-01	https://t.vndb.org/sf/12/175812.jpg
+clannad	CLANNAD	https://vndb.org/v4	cg-02	https://t.vndb.org/sf/11/175811.jpg
+clannad	CLANNAD	https://vndb.org/v4	cg-03	https://t.vndb.org/sf/10/175810.jpg
+steins-gate	STEINS;GATE	https://vndb.org/v2002	cover	https://t.vndb.org/cv/19/77819.jpg
+steins-gate	STEINS;GATE	https://vndb.org/v2002	cg-01	https://t.vndb.org/sf/32/251232.jpg
+steins-gate	STEINS;GATE	https://vndb.org/v2002	cg-02	https://t.vndb.org/sf/31/251231.jpg
+steins-gate	STEINS;GATE	https://vndb.org/v2002	cg-03	https://t.vndb.org/sf/31/8531.jpg
+white-album-2	WHITE ALBUM2	https://vndb.org/v7771	cover	https://t.vndb.org/cv/62/88962.jpg
+white-album-2	WHITE ALBUM2	https://vndb.org/v7771	cg-01	https://t.vndb.org/sf/61/213661.jpg
+white-album-2	WHITE ALBUM2	https://vndb.org/v7771	cg-02	https://t.vndb.org/sf/45/214945.jpg
+white-album-2	WHITE ALBUM2	https://vndb.org/v7771	cg-03	https://t.vndb.org/sf/44/214944.jpg
+fate-stay-night	Fate/stay night	https://vndb.org/v11	cover	https://t.vndb.org/cv/71/89071.jpg
+fate-stay-night	Fate/stay night	https://vndb.org/v11	cg-01	https://t.vndb.org/sf/61/207161.jpg
+fate-stay-night	Fate/stay night	https://vndb.org/v11	cg-02	https://t.vndb.org/sf/68/207168.jpg
+fate-stay-night	Fate/stay night	https://vndb.org/v11	cg-03	https://t.vndb.org/sf/10/810.jpg
+saya-no-uta	Saya no Uta	https://vndb.org/v97	cover	https://t.vndb.org/cv/68/93368.jpg
+saya-no-uta	Saya no Uta	https://vndb.org/v97	cg-01	https://t.vndb.org/sf/67/267.jpg
+saya-no-uta	Saya no Uta	https://vndb.org/v97	cg-02	https://t.vndb.org/sf/66/266.jpg
+saya-no-uta	Saya no Uta	https://vndb.org/v97	cg-03	https://t.vndb.org/sf/80/123280.jpg
+atri	ATRI -My Dear Moments-	https://vndb.org/v27448	cover	https://t.vndb.org/cv/12/76012.jpg
+atri	ATRI -My Dear Moments-	https://vndb.org/v27448	cg-01	https://t.vndb.org/sf/02/183502.jpg
+atri	ATRI -My Dear Moments-	https://vndb.org/v27448	cg-02	https://t.vndb.org/sf/01/183501.jpg
+atri	ATRI -My Dear Moments-	https://vndb.org/v27448	cg-03	https://t.vndb.org/sf/60/137560.jpg
+subahibi	Subarashiki Hibi ~Furenzoku Sonzai~	https://vndb.org/v3144	cover	https://t.vndb.org/cv/17/90017.jpg
+subahibi	Subarashiki Hibi ~Furenzoku Sonzai~	https://vndb.org/v3144	cg-01	https://t.vndb.org/sf/98/210398.jpg
+subahibi	Subarashiki Hibi ~Furenzoku Sonzai~	https://vndb.org/v3144	cg-02	https://t.vndb.org/sf/74/188874.jpg
+subahibi	Subarashiki Hibi ~Furenzoku Sonzai~	https://vndb.org/v3144	cg-03	https://t.vndb.org/sf/60/187260.jpg
+grisaia	Grisaia no Kajitsu -LE FRUIT DE LA GRISAIA-	https://vndb.org/v5154	cover	https://t.vndb.org/cv/55/90355.jpg
+grisaia	Grisaia no Kajitsu -LE FRUIT DE LA GRISAIA-	https://vndb.org/v5154	cg-01	https://t.vndb.org/sf/11/17711.jpg
+grisaia	Grisaia no Kajitsu -LE FRUIT DE LA GRISAIA-	https://vndb.org/v5154	cg-02	https://t.vndb.org/sf/14/17714.jpg
+grisaia	Grisaia no Kajitsu -LE FRUIT DE LA GRISAIA-	https://vndb.org/v5154	cg-03	https://t.vndb.org/sf/13/17713.jpg
+higurashi	Higurashi no Naku Koro ni	https://vndb.org/v67	cover	https://t.vndb.org/cv/00/75600.jpg
+higurashi	Higurashi no Naku Koro ni	https://vndb.org/v67	cg-01	https://t.vndb.org/sf/14/814.jpg
+higurashi	Higurashi no Naku Koro ni	https://vndb.org/v67	cg-02	https://t.vndb.org/sf/06/250306.jpg
+higurashi	Higurashi no Naku Koro ni	https://vndb.org/v67	cg-03	https://t.vndb.org/sf/05/250305.jpg
+umineko	Umineko no Naku Koro ni	https://vndb.org/v24	cover	https://t.vndb.org/cv/23/85323.jpg
+umineko	Umineko no Naku Koro ni	https://vndb.org/v24	cg-01	https://t.vndb.org/sf/49/208649.jpg
+umineko	Umineko no Naku Koro ni	https://vndb.org/v24	cg-02	https://t.vndb.org/sf/02/119302.jpg
+umineko	Umineko no Naku Koro ni	https://vndb.org/v24	cg-03	https://t.vndb.org/sf/00/119300.jpg
+little-busters	Little Busters!	https://vndb.org/v5	cover	https://t.vndb.org/cv/12/75612.jpg
+little-busters	Little Busters!	https://vndb.org/v5	cg-01	https://t.vndb.org/sf/98/121098.jpg
+little-busters	Little Busters!	https://vndb.org/v5	cg-02	https://t.vndb.org/sf/46/346.jpg
+little-busters	Little Busters!	https://vndb.org/v5	cg-03	https://t.vndb.org/sf/11/311.jpg
+va11halla	VA-11 HALL-A	https://vndb.org/v18872	cover	https://t.vndb.org/cv/53/87453.jpg
+va11halla	VA-11 HALL-A	https://vndb.org/v18872	cg-01	https://t.vndb.org/sf/74/97074.jpg
+va11halla	VA-11 HALL-A	https://vndb.org/v18872	cg-02	https://t.vndb.org/sf/92/97392.jpg
+va11halla	VA-11 HALL-A	https://vndb.org/v18872	cg-03	https://t.vndb.org/sf/77/97077.jpg
