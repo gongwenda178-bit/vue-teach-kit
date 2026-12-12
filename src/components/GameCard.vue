@@ -16,12 +16,6 @@ defineProps({
 
     <div class="game-info">
       <h3>{{ game.title }}</h3>
-      <p class="game-jp">{{ game.titleJp }}</p>
-      <p class="game-line">{{ game.oneLine }}</p>
-      <p class="game-meta">{{ game.company }} · {{ game.year }}</p>
-      <p class="game-tags">
-        <span v-for="tag in game.tags" :key="tag" class="tag">{{ tag }}</span>
-      </p>
     </div>
   </RouterLink>
 </template>
@@ -44,30 +38,6 @@ defineProps({
 }
 
 .game-info h3 {
-  margin-bottom: 3px;
   font-size: 15px;
-}
-
-.game-jp {
-  margin-bottom: 6px;
-  color: #888888;
-  font-size: 12px;
-}
-
-.game-line {
-  height: 42px;
-  overflow: hidden;
-  color: #555555;
-  font-size: 13px;
-}
-
-.game-meta {
-  margin-top: 8px;
-  color: #888888;
-  font-size: 12px;
-}
-
-.game-tags {
-  margin-top: 4px;
 }
 </style>
